@@ -1,0 +1,124 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+*.lcov
+.nyc_output
+
+# Production
+build/
+dist/
+.next/
+out/
+
+# Misc
+.DS_Store
+*.pem
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+lerna-debug.log*
+
+# Env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.backup*
+.env.cdk
+!.env.example
+
+# AWS
+.aws-sam/
+samconfig.toml
+.serverless/
+
+# Amplify (로컬 파일 - GitHub 연동 후 불필요)
+amplify/
+.amplify/
+amplify-build-settings.json
+**/amplify-backup/
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+!example.tfvars
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv
+
+# Logs
+logs/
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# TypeScript build info
+tsconfig.tsbuildinfo
+
+# Backend build outputs
+.build/
+
+# Test results
+test-results/
+playwright-report/
+
+# Test files and screenshots
+frontend/test-*.js
+frontend/test-*.png
+
+# Documentation archive (historical)
+docs/archive/
+
+# Playwright MCP temporary files
+.playwright-mcp/
+*.tsbuildinfo
+# OS
+# Build artifacts
+.pytest_cache/
+# Backups
+.env/
+# Virtual environment
+*.egg
+.tscache/
+*.egg-info/
+# Cache
+*.pyc
+*.pyo
+.venv/

@@ -1,0 +1,262 @@
+{
+  "tables": [
+    {
+      "TableName": "entangle-users",
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "userId",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "email",
+          "AttributeType": "S"
+        }
+      ],
+      "KeySchema": [
+        {
+          "AttributeName": "userId",
+          "KeyType": "HASH"
+        }
+      ],
+      "GlobalSecondaryIndexes": [
+        {
+          "IndexName": "email-index",
+          "Keys": [
+            {
+              "AttributeName": "email",
+              "KeyType": "HASH"
+            }
+          ],
+          "Projection": {
+            "ProjectionType": "ALL"
+          }
+        }
+      ],
+      "BillingMode": "PAY_PER_REQUEST",
+      "Tags": [
+        {
+          "Key": "Environment",
+          "Value": "${environment}"
+        },
+        {
+          "Key": "Service",
+          "Value": "entangle-auth"
+        }
+      ]
+    },
+    {
+      "TableName": "entangle-doctors",
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "doctorId",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "hospital",
+          "AttributeType": "S"
+        }
+      ],
+      "KeySchema": [
+        {
+          "AttributeName": "doctorId",
+          "KeyType": "HASH"
+        }
+      ],
+      "GlobalSecondaryIndexes": [
+        {
+          "IndexName": "hospital-index",
+          "Keys": [
+            {
+              "AttributeName": "hospital",
+              "KeyType": "HASH"
+            }
+          ],
+          "Projection": {
+            "ProjectionType": "ALL"
+          }
+        }
+      ],
+      "BillingMode": "PAY_PER_REQUEST",
+      "Tags": [
+        {
+          "Key": "Environment",
+          "Value": "${environment}"
+        },
+        {
+          "Key": "Service",
+          "Value": "entangle-consultation"
+        }
+      ]
+    },
+    {
+      "TableName": "entangle-consultations",
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "sessionId",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "timestamp",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "userId",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "doctorId",
+          "AttributeType": "S"
+        }
+      ],
+      "KeySchema": [
+        {
+          "AttributeName": "sessionId",
+          "KeyType": "HASH"
+        },
+        {
+          "AttributeName": "timestamp",
+          "KeyType": "RANGE"
+        }
+      ],
+      "GlobalSecondaryIndexes": [
+        {
+          "IndexName": "userId-index",
+          "Keys": [
+            {
+              "AttributeName": "userId",
+              "KeyType": "HASH"
+            },
+            {
+              "AttributeName": "timestamp",
+              "KeyType": "RANGE"
+            }
+          ],
+          "Projection": {
+            "ProjectionType": "ALL"
+          }
+        },
+        {
+          "IndexName": "doctorId-index",
+          "Keys": [
+            {
+              "AttributeName": "doctorId",
+              "KeyType": "HASH"
+            },
+            {
+              "AttributeName": "timestamp",
+              "KeyType": "RANGE"
+            }
+          ],
+          "Projection": {
+            "ProjectionType": "ALL"
+          }
+        }
+      ],
+      "BillingMode": "PAY_PER_REQUEST",
+      "Tags": [
+        {
+          "Key": "Environment",
+          "Value": "${environment}"
+        },
+        {
+          "Key": "Service",
+          "Value": "entangle-consultation"
+        }
+      ]
+    },
+    {
+      "TableName": "entangle-messages",
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "sessionId",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "messageId",
+          "AttributeType": "S"
+        }
+      ],
+      "KeySchema": [
+        {
+          "AttributeName": "sessionId",
+          "KeyType": "HASH"
+        },
+        {
+          "AttributeName": "messageId",
+          "KeyType": "RANGE"
+        }
+      ],
+      "TimeToLiveSpecification": {
+        "AttributeName": "expiresAt",
+        "Enabled": true
+      },
+      "BillingMode": "PAY_PER_REQUEST",
+      "Tags": [
+        {
+          "Key": "Environment",
+          "Value": "${environment}"
+        },
+        {
+          "Key": "Service",
+          "Value": "entangle-consultation"
+        }
+      ]
+    },
+    {
+      "TableName": "entangle-user-doctor-assignments",
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "userId",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "doctorId",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "assignedAt",
+          "AttributeType": "S"
+        }
+      ],
+      "KeySchema": [
+        {
+          "AttributeName": "userId",
+          "KeyType": "HASH"
+        },
+        {
+          "AttributeName": "doctorId",
+          "KeyType": "RANGE"
+        }
+      ],
+      "GlobalSecondaryIndexes": [
+        {
+          "IndexName": "doctorId-index",
+          "Keys": [
+            {
+              "AttributeName": "doctorId",
+              "KeyType": "HASH"
+            },
+            {
+              "AttributeName": "assignedAt",
+              "KeyType": "RANGE"
+            }
+          ],
+          "Projection": {
+            "ProjectionType": "ALL"
+          }
+        }
+      ],
+      "BillingMode": "PAY_PER_REQUEST",
+      "Tags": [
+        {
+          "Key": "Environment",
+          "Value": "${environment}"
+        },
+        {
+          "Key": "Service",
+          "Value": "entangle-admin"
+        }
+      ]
+    }
+  ]
+}

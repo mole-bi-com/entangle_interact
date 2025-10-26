@@ -1,0 +1,11 @@
+# act 설정 파일
+# act를 사용하여 GitHub Actions를 로컬에서 실행하기 위한 설정
+
+# 기본 플랫폼 (Ubuntu 최신 버전 사용)
+-P ubuntu-latest=catthehacker/ubuntu:act-latest
+
+# Secret 파일 위치 (선택사항)
+# -s GITHUB_TOKEN=your-token-here
+
+# 환경 변수 파일 (선택사항)
+# --env-file .env.test

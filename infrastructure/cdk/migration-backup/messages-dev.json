@@ -1,0 +1,30 @@
+{
+    "Items": [
+        {
+            "content": {
+                "S": "headache and fever"
+            },
+            "messageId": {
+                "S": "1d3de407-6ade-4d16-8fa7-43b37ae35628"
+            },
+            "senderRole": {
+                "S": "patient"
+            },
+            "consultationId": {
+                "S": "903c7002-d6e2-4f55-a111-47e9a8fcfeff"
+            },
+            "senderId": {
+                "S": "93b3e9a9-e5e3-4fed-982d-b219e589e776"
+            },
+            "timestamp": {
+                "S": "2025-09-17T04:55:43.425301"
+            },
+            "type": {
+                "S": "text"
+            }
+        }
+    ],
+    "Count": 1,
+    "ScannedCount": 1,
+    "ConsumedCapacity": null
+}

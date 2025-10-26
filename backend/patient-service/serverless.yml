@@ -1,0 +1,438 @@
+service: entangle-patient-service
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ${opt:region, 'ap-northeast-2'}
+  stage: ${opt:stage, 'dev'}
+
+  environment:
+    PATIENTS_TABLE: ${self:custom.patientsTable}
+    USERS_TABLE: ${self:custom.usersTable}
+    STAGE: ${self:provider.stage}
+    OPENAI_API_KEY_PARAM: /entangle/${self:provider.stage}/ai-key
+
+  iam:
+    role:
+      statements:
+        # DynamoDB permissions for patients table
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:Scan
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+            - dynamodb:BatchGetItem
+            - dynamodb:BatchWriteItem
+          Resource:
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.patientsTable}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.patientsTable}/index/*"
+
+        # DynamoDB permissions for users table (for user-patient mapping)
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:GetItem
+          Resource:
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.usersTable}"
+
+        # SSM Parameter Store permissions for OpenAI API Key
+        - Effect: Allow
+          Action:
+            - ssm:GetParameter
+            - ssm:GetParameters
+          Resource:
+            - "arn:aws:ssm:${self:provider.region}:*:parameter/entangle/${self:provider.stage}/ai-key"
+
+        # Lambda invocation permissions for async AI summary generation
+        - Effect: Allow
+          Action:
+            - lambda:InvokeFunction
+          Resource:
+            - "arn:aws:lambda:${self:provider.region}:*:function:entangle-patient-service-${self:provider.stage}-generateAISummary"
+
+plugins:
+  - serverless-esbuild
+
+package:
+  individually: false
+  patterns:
+    - '!.git/**'
+    - '!.gitignore'
+    - '!.DS_Store'
+    - '!npm-debug.log'
+    - '!.serverless/**'
+    - '!.serverless_plugins/**'
+
+custom:
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    exclude: []
+    target: 'node18'
+    platform: 'node'
+    concurrency: 10
+  patientsTable: entangle-patients-${self:provider.stage}
+  usersTable: entangle-users-${self:provider.stage}
+
+functions:
+  # Custom authorizer for JWT and Cognito tokens
+  customAuthorizer:
+    handler: authorizer.handler
+    environment:
+      JWT_SECRET: ${env:JWT_SECRET}
+
+  # Create patient
+  createPatient:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Get doctor's patients
+  getDoctorPatients:
+    handler: handler.handler
+    events:
+      - http:
+          path: /doctors/{doctorId}/patients
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Get patient by user ID
+  getPatientByUserId:
+    handler: handler.handler
+    events:
+      - http:
+          path: /users/{userId}/patient-record
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: customAuthorizer
+            type: TOKEN
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  # Get single patient
+  getPatient:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Update patient
+  updatePatient:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}
+          method: put
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Generate AI summary using OpenAI
+  generateAISummary:
+    handler: handler.handler
+    timeout: 60
+    events:
+      - http:
+          path: /patients/{patientNumber}/generate-ai-summary
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: customAuthorizer
+            type: TOKEN
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  # Update AI summary
+  updateAISummary:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}/ai-summary
+          method: put
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Delete patient
+  deletePatient:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}
+          method: delete
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Update video progress
+  updateVideoProgress:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}/video-progress
+          method: put
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Link user to patient (NEW)
+  linkUserToPatient:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}/link-user
+          method: put
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+resources:
+  Resources:
+    # API Gateway CORS Configuration for Error Responses
+    GatewayResponseDefault4XX:
+      Type: AWS::ApiGateway::GatewayResponse
+      Properties:
+        ResponseParameters:
+          gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+          gatewayresponse.header.Access-Control-Allow-Headers: "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'"
+          gatewayresponse.header.Access-Control-Allow-Methods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        ResponseType: DEFAULT_4XX
+        RestApiId:
+          Ref: ApiGatewayRestApi
+
+    GatewayResponseDefault5XX:
+      Type: AWS::ApiGateway::GatewayResponse
+      Properties:
+        ResponseParameters:
+          gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+          gatewayresponse.header.Access-Control-Allow-Headers: "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'"
+          gatewayresponse.header.Access-Control-Allow-Methods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        ResponseType: DEFAULT_5XX
+        RestApiId:
+          Ref: ApiGatewayRestApi
+
+    GatewayResponseUnauthorized:
+      Type: AWS::ApiGateway::GatewayResponse
+      Properties:
+        ResponseParameters:
+          gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+          gatewayresponse.header.Access-Control-Allow-Headers: "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'"
+          gatewayresponse.header.Access-Control-Allow-Methods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        ResponseType: UNAUTHORIZED
+        RestApiId:
+          Ref: ApiGatewayRestApi
+
+    # DynamoDB Table for Patients
+    PatientsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:custom.patientsTable}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: patient_number
+            AttributeType: S
+          - AttributeName: assigned_doctor_id
+            AttributeType: S
+          - AttributeName: surgery_date
+            AttributeType: S
+          - AttributeName: surgery_time
+            AttributeType: S
+          - AttributeName: status
+            AttributeType: S
+          - AttributeName: created_at
+            AttributeType: S
+          - AttributeName: user_id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: patient_number
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          # Index for doctor's patient list
+          - IndexName: AssignedDoctorIndex
+            KeySchema:
+              - AttributeName: assigned_doctor_id
+                KeyType: HASH
+              - AttributeName: surgery_date
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+
+          # Index for surgery scheduling
+          - IndexName: SurgeryDateIndex
+            KeySchema:
+              - AttributeName: surgery_date
+                KeyType: HASH
+              - AttributeName: surgery_time
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+
+          # Index for status-based queries
+          - IndexName: StatusIndex
+            KeySchema:
+              - AttributeName: status
+                KeyType: HASH
+              - AttributeName: created_at
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+
+          # Index for user-patient mapping (NEW)
+          - IndexName: UserIdIndex
+            KeySchema:
+              - AttributeName: user_id
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+
+        Tags:
+          - Key: Name
+            Value: ${self:custom.patientsTable}
+          - Key: Environment
+            Value: ${self:provider.stage}
+          - Key: Project
+            Value: Entangle Platform
+
+  Outputs:
+    # PatientsTable outputs - COMMENTED OUT (table managed by CDK)
+    # PatientsTableName:
+    #   Description: DynamoDB Patients Table Name
+    #   Value:
+    #     Ref: PatientsTable
+    #
+    # PatientsTableArn:
+    #   Description: DynamoDB Patients Table ARN
+    #   Value:
+    #     Fn::GetAtt:
+    #       - PatientsTable
+    #       - Arn
+
+    ApiGatewayRestApiId:
+      Description: API Gateway REST API ID
+      Value:
+        Ref: ApiGatewayRestApi
+      Export:
+        Name: ${self:provider.stage}-PatientServiceApiId
+
+    ApiGatewayRestApiRootResourceId:
+      Description: API Gateway Root Resource ID
+      Value:
+        Fn::GetAtt:
+          - ApiGatewayRestApi
+          - RootResourceId
+      Export:
+        Name: ${self:provider.stage}-PatientServiceApiRootResourceId

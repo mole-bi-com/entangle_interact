@@ -1,0 +1,129 @@
+{
+    "Users": [
+        {
+            "Username": "14b87dcc-f0a1-7015-ef0e-8cd2d78c3466",
+            "Attributes": [
+                {
+                    "Name": "email",
+                    "Value": "testuser456@example.com"
+                },
+                {
+                    "Name": "email_verified",
+                    "Value": "true"
+                },
+                {
+                    "Name": "name",
+                    "Value": "테스트사용자"
+                },
+                {
+                    "Name": "sub",
+                    "Value": "14b87dcc-f0a1-7015-ef0e-8cd2d78c3466"
+                }
+            ],
+            "UserCreateDate": "2025-10-19T11:23:09.079000+09:00",
+            "UserLastModifiedDate": "2025-10-19T11:23:09.460000+09:00",
+            "Enabled": true,
+            "UserStatus": "CONFIRMED"
+        },
+        {
+            "Username": "5468dd7c-2001-70f7-a152-df56e4c2eb37",
+            "Attributes": [
+                {
+                    "Name": "email",
+                    "Value": "doctor@test.com"
+                },
+                {
+                    "Name": "email_verified",
+                    "Value": "true"
+                },
+                {
+                    "Name": "name",
+                    "Value": "Test Doctor"
+                },
+                {
+                    "Name": "sub",
+                    "Value": "5468dd7c-2001-70f7-a152-df56e4c2eb37"
+                }
+            ],
+            "UserCreateDate": "2025-10-09T08:27:18.170000+09:00",
+            "UserLastModifiedDate": "2025-10-09T23:38:07.452000+09:00",
+            "Enabled": true,
+            "UserStatus": "CONFIRMED"
+        },
+        {
+            "Username": "64e88dcc-f091-705f-d935-6888eaabadbf",
+            "Attributes": [
+                {
+                    "Name": "email",
+                    "Value": "patient@test.com"
+                },
+                {
+                    "Name": "email_verified",
+                    "Value": "true"
+                },
+                {
+                    "Name": "name",
+                    "Value": "Test Patient"
+                },
+                {
+                    "Name": "sub",
+                    "Value": "64e88dcc-f091-705f-d935-6888eaabadbf"
+                }
+            ],
+            "UserCreateDate": "2025-10-09T08:26:53.719000+09:00",
+            "UserLastModifiedDate": "2025-10-09T08:27:17.334000+09:00",
+            "Enabled": true,
+            "UserStatus": "CONFIRMED"
+        },
+        {
+            "Username": "a458cddc-c061-7024-97c6-599a93a7d3d7",
+            "Attributes": [
+                {
+                    "Name": "email",
+                    "Value": "testuser123@example.com"
+                },
+                {
+                    "Name": "email_verified",
+                    "Value": "true"
+                },
+                {
+                    "Name": "name",
+                    "Value": "테스트사용자"
+                },
+                {
+                    "Name": "sub",
+                    "Value": "a458cddc-c061-7024-97c6-599a93a7d3d7"
+                }
+            ],
+            "UserCreateDate": "2025-10-19T11:23:02.442000+09:00",
+            "UserLastModifiedDate": "2025-10-19T11:23:02.442000+09:00",
+            "Enabled": true,
+            "UserStatus": "FORCE_CHANGE_PASSWORD"
+        },
+        {
+            "Username": "b4186d1c-d0b1-7043-3629-db6bf58364b3",
+            "Attributes": [
+                {
+                    "Name": "email",
+                    "Value": "admin@test.com"
+                },
+                {
+                    "Name": "email_verified",
+                    "Value": "true"
+                },
+                {
+                    "Name": "name",
+                    "Value": "Test Admin"
+                },
+                {
+                    "Name": "sub",
+                    "Value": "b4186d1c-d0b1-7043-3629-db6bf58364b3"
+                }
+            ],
+            "UserCreateDate": "2025-10-09T08:27:20.461000+09:00",
+            "UserLastModifiedDate": "2025-10-09T10:00:55.755000+09:00",
+            "Enabled": true,
+            "UserStatus": "CONFIRMED"
+        }
+    ]
+}

@@ -1,0 +1,485 @@
+service: entangle-consultation-service
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ${opt:region, 'ap-northeast-2'}
+  stage: ${opt:stage, 'dev'}
+
+  environment:
+    CONSULTATIONS_TABLE: ${self:custom.consultationsTable}
+    MESSAGES_TABLE: ${self:custom.messagesTable}
+    GUIDED_SESSIONS_TABLE: ${self:custom.guidedSessionsTable}
+    S3_BUCKET: ${self:custom.s3Bucket}
+    USERS_TABLE: entangle-users-${self:provider.stage}
+    COGNITO_USER_POOL_ID: ap-northeast-2_pkcnyoUZl
+    COGNITO_CLIENT_ID: 2qftebvqpsf9spe57tdkvfudaa
+    STAGE: ${self:provider.stage}
+
+  iam:
+    role:
+      statements:
+        # DynamoDB permissions
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:Scan
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+            - dynamodb:BatchGetItem
+            - dynamodb:BatchWriteItem
+          Resource:
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.consultationsTable}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.consultationsTable}/index/*"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.messagesTable}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.messagesTable}/index/*"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.guidedSessionsTable}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.guidedSessionsTable}/index/*"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/entangle-users-${self:provider.stage}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/entangle-users-${self:provider.stage}/index/*"
+
+        # S3 permissions for file uploads
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:GetObject
+            - s3:DeleteObject
+          Resource:
+            - "arn:aws:s3:::${self:custom.s3Bucket}/*"
+
+plugins:
+  - serverless-esbuild
+
+custom:
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    exclude: []
+    target: 'node18'
+    platform: 'node'
+    concurrency: 10
+  consultationsTable: entangle-consultations-${self:provider.stage}
+  messagesTable: entangle-messages-${self:provider.stage}
+  guidedSessionsTable: entangle-guided-sessions-${self:provider.stage}
+  s3Bucket: entangle-consultations-${self:provider.stage}
+
+functions:
+  # Custom authorizer for JWT and Cognito tokens
+  customAuthorizer:
+    handler: authorizer.handler
+    environment:
+      JWT_SECRET: ${env:JWT_SECRET, 'entangle-secret-key-prod-2025'}
+      COGNITO_USER_POOL_ID: ${self:provider.environment.COGNITO_USER_POOL_ID}
+      COGNITO_CLIENT_ID: ${self:provider.environment.COGNITO_CLIENT_ID}
+
+  # Create consultation
+  createConsultation:
+    handler: handler.createConsultation
+    events:
+      - http:
+          path: /consultations
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Get consultation by ID
+  getConsultation:
+    handler: handler.getConsultation
+    events:
+      - http:
+          path: /consultations/{consultationId}
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Get user consultations
+  getUserConsultations:
+    handler: handler.getUserConsultations
+    events:
+      - http:
+          path: /users/{userId}/consultations
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Add message to consultation
+  addMessage:
+    handler: handler.addMessage
+    events:
+      - http:
+          path: /consultations/{consultationId}/messages
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Get messages for consultation
+  getMessages:
+    handler: handler.getMessages
+    events:
+      - http:
+          path: /consultations/{consultationId}/messages
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # End consultation
+  endConsultation:
+    handler: handler.endConsultation
+    events:
+      - http:
+          path: /consultations/{consultationId}/end
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Upload file
+  uploadFile:
+    handler: handler.uploadFile
+    events:
+      - http:
+          path: /consultations/{consultationId}/upload
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # ============================================================
+  # Guided Consultation Session Management
+  # ============================================================
+
+  # Create guided session
+  createGuidedSession:
+    handler: handler.createGuidedSession
+    events:
+      - http:
+          path: /guided-sessions
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: customAuthorizer
+            type: TOKEN
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  # Get guided session by ID
+  getGuidedSession:
+    handler: handler.getGuidedSession
+    events:
+      - http:
+          path: /guided-sessions/{sessionId}
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: customAuthorizer
+            type: TOKEN
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  # Update guided session progress
+  updateGuidedSession:
+    handler: handler.updateGuidedSession
+    events:
+      - http:
+          path: /guided-sessions/{sessionId}
+          method: put
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: customAuthorizer
+            type: TOKEN
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  # End guided session
+  endGuidedSession:
+    handler: handler.endGuidedSession
+    events:
+      - http:
+          path: /guided-sessions/{sessionId}/end
+          method: put
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: customAuthorizer
+            type: TOKEN
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  # Get patient's guided sessions
+  getPatientGuidedSessions:
+    handler: handler.getPatientGuidedSessions
+    events:
+      - http:
+          path: /patients/{patientId}/guided-sessions
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: customAuthorizer
+            type: TOKEN
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  # Get doctor's guided sessions (all assigned patients)
+  getDoctorGuidedSessions:
+    handler: handler.getDoctorGuidedSessions
+    events:
+      - http:
+          path: /doctors/{doctorId}/guided-sessions
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: arn:aws:cognito-idp:ap-northeast-2:447053375857:userpool/ap-northeast-2_pkcnyoUZl
+
+  # Save video progress
+  saveVideoProgress:
+    handler: handler.saveVideoProgress
+    events:
+      - http:
+          path: /guided-sessions/{sessionId}/video-progress
+          method: put
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: customAuthorizer
+            type: TOKEN
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  # Add Q&A to session
+  addQAToSession:
+    handler: handler.addQAToSession
+    events:
+      - http:
+          path: /guided-sessions/{sessionId}/qa
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+              - X-Amz-Date
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+          authorizer:
+            name: customAuthorizer
+            type: TOKEN
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+resources:
+  Resources:
+    # S3 Bucket for consultation files - COMMENTED OUT (now managed by CDK)
+    # ConsultationsBucket:
+    #   Type: AWS::S3::Bucket
+    #   Properties:
+    #     BucketName: ${self:custom.s3Bucket}
+    #     CorsConfiguration:
+    #       CorsRules:
+    #         - AllowedOrigins:
+    #             - '*'
+    #           AllowedHeaders:
+    #             - '*'
+    #           AllowedMethods:
+    #             - GET
+    #             - PUT
+    #             - POST
+    #             - DELETE
+    #           MaxAge: 3000
+
+    # DynamoDB Table for Guided Consultation Sessions - COMMENTED OUT (now managed by CDK)
+    # GuidedSessionsTable:
+    #   Type: AWS::DynamoDB::Table
+    #   Properties:
+    #     TableName: ${self:custom.guidedSessionsTable}
+    #     BillingMode: PAY_PER_REQUEST
+    #     AttributeDefinitions:
+    #       - AttributeName: sessionId
+    #         AttributeType: S
+    #       - AttributeName: patientId
+    #         AttributeType: S
+    #       - AttributeName: doctorId
+    #         AttributeType: S
+    #       - AttributeName: startedAt
+    #         AttributeType: S
+    #       - AttributeName: status
+    #         AttributeType: S
+    #     KeySchema:
+    #       - AttributeName: sessionId
+    #         KeyType: HASH
+    #     GlobalSecondaryIndexes:
+    #       # GSI for querying sessions by patientId
+    #       - IndexName: patientId-startedAt-index
+    #         KeySchema:
+    #           - AttributeName: patientId
+    #             KeyType: HASH
+    #           - AttributeName: startedAt
+    #             KeyType: RANGE
+    #         Projection:
+    #           ProjectionType: ALL
+    #       # GSI for querying sessions by doctorId
+    #       - IndexName: doctorId-startedAt-index
+    #         KeySchema:
+    #           - AttributeName: doctorId
+    #             KeyType: HASH
+    #           - AttributeName: startedAt
+    #             KeyType: RANGE
+    #         Projection:
+    #           ProjectionType: ALL
+    #       # GSI for querying sessions by status
+    #       - IndexName: status-startedAt-index
+    #         KeySchema:
+    #           - AttributeName: status
+    #             KeyType: HASH
+    #           - AttributeName: startedAt
+    #             KeyType: RANGE
+    #         Projection:
+    #           ProjectionType: ALL
+
+  Outputs:
+    # S3BucketName - COMMENTED OUT (bucket managed by CDK)
+    # S3BucketName:
+    #   Description: S3 Bucket for consultation files
+    #   Value:
+    #     Ref: ConsultationsBucket
+
+    ApiGatewayRestApiId:
+      Description: API Gateway REST API ID
+      Value:
+        Ref: ApiGatewayRestApi
+      Export:
+        Name: ${self:provider.stage}-ConsultationServiceApiId

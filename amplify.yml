@@ -1,0 +1,30 @@
+version: 1
+applications:
+  - frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm install --legacy-peer-deps
+        build:
+          commands:
+            # Create production environment file with all variables
+            - echo "HEYGEN_API_KEY=$HEYGEN_API_KEY" >> .env.production
+            - echo "NEXT_PUBLIC_AWS_REGION=$NEXT_PUBLIC_AWS_REGION" >> .env.production
+            - echo "NEXT_PUBLIC_COGNITO_USER_POOL_ID=$NEXT_PUBLIC_COGNITO_USER_POOL_ID" >> .env.production
+            - echo "NEXT_PUBLIC_COGNITO_CLIENT_ID=$NEXT_PUBLIC_COGNITO_CLIENT_ID" >> .env.production
+            - echo "NEXT_PUBLIC_API_GATEWAY_URL=$NEXT_PUBLIC_API_GATEWAY_URL" >> .env.production
+            - echo "NEXT_PUBLIC_AUTH_SERVICE_URL=$NEXT_PUBLIC_AUTH_SERVICE_URL" >> .env.production
+            - echo "NEXT_PUBLIC_ADMIN_SERVICE_URL=$NEXT_PUBLIC_ADMIN_SERVICE_URL" >> .env.production
+            - echo "NEXT_PUBLIC_PATIENT_SERVICE_URL=$NEXT_PUBLIC_PATIENT_SERVICE_URL" >> .env.production
+            - echo "NEXT_PUBLIC_CONSULTATION_SERVICE_URL=$NEXT_PUBLIC_CONSULTATION_SERVICE_URL" >> .env.production
+            - echo "NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL" >> .env.production
+            - echo "NEXT_PUBLIC_MAIN_URL=$NEXT_PUBLIC_MAIN_URL" >> .env.production
+            - npm run build
+      artifacts:
+        baseDirectory: .next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
+    appRoot: frontend

@@ -1,0 +1,95 @@
+version: 0.2
+
+# AWS CodeBuild spec for Backend Lambda deployment
+# This file is used by AWS CodePipeline to automatically deploy backend services
+# when code is pushed to the main branch
+
+env:
+  variables:
+    NODE_VERSION: "18"
+    STAGE: "dev"
+  parameter-store:
+    # Store these in AWS Systems Manager Parameter Store
+    COGNITO_USER_POOL_ID: /entangle/cognito/user-pool-id
+    COGNITO_CLIENT_ID: /entangle/cognito/client-id
+    JWT_SECRET: /entangle/auth/jwt-secret
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo "Installing Serverless Framework globally..."
+      - npm install -g serverless@3
+      - echo "Node version:"
+      - node --version
+      - echo "NPM version:"
+      - npm --version
+      - echo "Serverless version:"
+      - serverless --version
+
+  pre_build:
+    commands:
+      - echo "Pre-build phase started on `date`"
+      - echo "Current directory:"
+      - pwd
+      - echo "List files:"
+      - ls -la
+      - echo "AWS Region:"
+      - echo $AWS_DEFAULT_REGION
+      - echo "Deployment stage:"
+      - echo $STAGE
+
+  build:
+    commands:
+      - echo "Build phase started on `date`"
+
+      # Deploy auth-service
+      - echo "Deploying auth-service..."
+      - cd backend/auth-service
+      - npm install
+      - serverless deploy --stage $STAGE --region $AWS_DEFAULT_REGION --verbose
+      - cd ../..
+
+      # Deploy patient-service
+      - echo "Deploying patient-service..."
+      - cd backend/patient-service
+      - npm install
+      - serverless deploy --stage $STAGE --region $AWS_DEFAULT_REGION --verbose
+      - cd ../..
+
+      # Deploy consultation-service
+      - echo "Deploying consultation-service..."
+      - cd backend/consultation-service
+      - npm install
+      - serverless deploy --stage $STAGE --region $AWS_DEFAULT_REGION --verbose
+      - cd ../..
+
+      # Deploy admin-service
+      - echo "Deploying admin-service..."
+      - cd backend/admin-service
+      - npm install
+      - serverless deploy --stage $STAGE --region $AWS_DEFAULT_REGION --verbose
+      - cd ../..
+
+      - echo "All services deployed successfully"
+
+  post_build:
+    commands:
+      - echo "Post-build phase started on `date`"
+      - echo "Deployment completed!"
+      - echo "Deployed services:"
+      - echo "  - auth-service (dev)"
+      - echo "  - patient-service (dev)"
+      - echo "  - consultation-service (dev)"
+      - echo "  - admin-service (dev)"
+
+artifacts:
+  files:
+    - '**/*'
+  name: backend-deployment-$(date +%Y%m%d-%H%M%S)
+
+cache:
+  paths:
+    - 'backend/*/node_modules/**/*'
+    - '/root/.npm/**/*'

@@ -1,0 +1,73 @@
+service: entangle-admin-service
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ap-northeast-2
+  stage: ${opt:stage, 'dev'}
+  environment:
+    USERS_TABLE: entangle-users-${self:provider.stage}
+    COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
+    COGNITO_CLIENT_ID: ${env:COGNITO_CLIENT_ID}
+    JWT_SECRET: ${env:JWT_SECRET}
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - dynamodb:GetItem
+        - dynamodb:PutItem
+        - dynamodb:UpdateItem
+        - dynamodb:DeleteItem
+        - dynamodb:Scan
+        - dynamodb:Query
+      Resource: 
+        - arn:aws:dynamodb:${self:provider.region}:*:table/${self:provider.environment.USERS_TABLE}
+        - arn:aws:dynamodb:${self:provider.region}:*:table/${self:provider.environment.USERS_TABLE}/*
+
+functions:
+  getAllUsers:
+    handler: handler.getAllUsers
+    events:
+      - http:
+          path: admin/users
+          method: get
+          cors: true
+
+  updateUserStatus:
+    handler: handler.updateUserStatus
+    events:
+      - http:
+          path: admin/users/{userId}/status
+          method: put
+          cors: true
+
+  deleteUser:
+    handler: handler.deleteUser
+    events:
+      - http:
+          path: admin/users/{userId}
+          method: delete
+          cors: true
+
+  updateDoctorStatus:
+    handler: handler.updateDoctorStatus
+    events:
+      - http:
+          path: admin/doctors/{doctorId}/status
+          method: put
+          cors: true
+
+  assignAvatar:
+    handler: handler.assignAvatar
+    events:
+      - http:
+          path: admin/doctors/{doctorId}/avatar
+          method: put
+          cors: true
+
+  assignDoctorToPatient:
+    handler: handler.assignDoctorToPatient
+    events:
+      - http:
+          path: admin/patient-doctor-matching
+          method: post
+          cors: true

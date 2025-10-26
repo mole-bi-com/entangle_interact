@@ -1,0 +1,567 @@
+{
+    "Items": [
+        {
+            "password": {
+                "S": "$2b$12$OY659QziIOK9S2v2xeAld.1huKYji.b2tmb.GuL.phMctk87veb7m"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "441e110d-31f1-4cb7-b726-e9aae2e31caf"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T04:47:23.251489"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T04:47:23.251489"
+            },
+            "email": {
+                "S": "test_1758084443137@example.com"
+            },
+            "phone": {
+                "S": ""
+            },
+            "name": {
+                "S": "Test User"
+            }
+        },
+        {
+            "phoneNumber": {
+                "S": "010-1234-5678"
+            },
+            "isActive": {
+                "BOOL": true
+            },
+            "role": {
+                "S": "patient"
+            },
+            "updatedAt": {
+                "S": "2025-10-19T02:23:31.889Z"
+            },
+            "userId": {
+                "S": "14b87dcc-f0a1-7015-ef0e-8cd2d78c3466"
+            },
+            "createdAt": {
+                "S": "2025-10-19T02:23:09.510Z"
+            },
+            "dateOfBirth": {
+                "S": ""
+            },
+            "email": {
+                "S": "testuser456@example.com"
+            },
+            "fullName": {
+                "S": "테스트사용자"
+            },
+            "lastLogin": {
+                "S": "2025-10-19T02:23:31.889Z"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$7ufH2EB6fYsU6cXtW8XwTuinqEK2dULxvAJiToaRpwFHUcoPfhMXK"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "8ef5b39f-8edb-4a12-b4e1-693e9c52b3d0"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T04:47:27.543863"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T04:47:27.543863"
+            },
+            "email": {
+                "S": "weak_1758084443137@example.com"
+            },
+            "phone": {
+                "S": ""
+            },
+            "name": {
+                "S": "Test User"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$/SsdCNZPldZKgGSTQyXUD.Pp1rLAqNBwu1fuaLIp6/qHP9hCqM8/6"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "a208dfe6-abe4-4d96-810c-dd59cece59fb"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T04:48:01.122053"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T04:48:01.122053"
+            },
+            "email": {
+                "S": "test_1758084480@example.com"
+            },
+            "phone": {
+                "S": ""
+            },
+            "name": {
+                "S": "Test User"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$julqlInqT0XGGOwwRgCTv.d5MBhFjm93sbZ1kWilQHxI7ErR7s6pS"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "d6bfbbf8-05c1-4e78-8d42-6990a00608c2"
+            },
+            "updatedAt": {
+                "S": "2025-09-18T05:00:23.172189"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-18T05:00:23.172189"
+            },
+            "email": {
+                "S": "test_1758171619997@example.com"
+            },
+            "phone": {
+                "S": ""
+            },
+            "name": {
+                "S": "Test User"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$BZ/HnJ01xYJ.68LhVotwjONq1wfWmbGth4UOh6pwXNeEkU8MWI4/q"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "2b4a4b25-6e7b-43ad-93f0-921fe42f800e"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T04:47:02.338808"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T04:47:02.338808"
+            },
+            "email": {
+                "S": "test@example.com"
+            },
+            "phone": {
+                "S": ""
+            },
+            "name": {
+                "S": "Test User"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$6xDGf/DAkRyWSfsVNCm7lewQmplqKr7lnkQUbNqG/hoRVbhtb8LMG"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "f1cfb39a-59e7-4696-aa23-9dc934b25ada"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T04:47:25.503449"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T04:47:25.503449"
+            },
+            "email": {
+                "S": "invalid-email"
+            },
+            "phone": {
+                "S": ""
+            },
+            "name": {
+                "S": "Test User"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$nv0lnQU6OFlaXBXcg.sDNO8Y9t8I.A5vxtib.a/KwG48FM6w7C7qG"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T04:55:06.890273"
+            },
+            "userId": {
+                "S": "d36dd5ab-8a9d-4cc5-85bf-95fa9bae329b"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T04:55:02.116291"
+            },
+            "email": {
+                "S": "test_1758084901@example.com"
+            },
+            "name": {
+                "S": "Updated User"
+            },
+            "phone": {
+                "S": "+1234567890"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$EgoiMyOIh4Fd31VDheKxbOLpNskcOeiivN0JeXzfIckrBK2nctFNK"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "92c21f33-6ff9-470b-95b7-9cfb794e0622"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T04:48:28.419719"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T04:48:28.419719"
+            },
+            "email": {
+                "S": "test_1758084508@example.com"
+            },
+            "phone": {
+                "S": ""
+            },
+            "name": {
+                "S": "Test User"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$eE56/3bnUTzc/sY5qj0BeOr3HRVbHCVKM1AY6TO8dvSU6eQEcjW/e"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "c94cc2fd-25ae-4347-97dc-f11bc292ca11"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T05:22:11.737958"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T05:22:11.737958"
+            },
+            "email": {
+                "S": "newuser@example.com"
+            },
+            "phone": {
+                "S": "010-9876-5432"
+            },
+            "name": {
+                "S": "New User"
+            }
+        },
+        {
+            "phoneNumber": {
+                "S": "010-0000-0003"
+            },
+            "role": {
+                "S": "admin"
+            },
+            "updatedAt": {
+                "S": "2025-10-09T08:14:51.358Z"
+            },
+            "userId": {
+                "S": "b4186d1c-d0b1-7043-3629-db6bf58364b3"
+            },
+            "createdAt": {
+                "S": "2025-10-08T23:28:11Z"
+            },
+            "email": {
+                "S": "admin@test.com"
+            },
+            "fullName": {
+                "S": "Test Admin"
+            },
+            "lastLogin": {
+                "S": "2025-10-09T08:14:51.358Z"
+            }
+        },
+        {
+            "phoneNumber": {
+                "S": "010-0000-0002"
+            },
+            "role": {
+                "S": "doctor"
+            },
+            "updatedAt": {
+                "S": "2025-10-19T04:03:13.115Z"
+            },
+            "userId": {
+                "S": "5468dd7c-2001-70f7-a152-df56e4c2eb37"
+            },
+            "createdAt": {
+                "S": "2025-10-08T23:28:10Z"
+            },
+            "email": {
+                "S": "doctor@test.com"
+            },
+            "fullName": {
+                "S": "Test Doctor"
+            },
+            "lastLogin": {
+                "S": "2025-10-19T04:03:13.115Z"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$OQLLSt9uJgFMAziIapwYleX4R7Lr4VtoiRUrQ5xTs5sS/ZQ8gMPZq"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T04:53:00.932926"
+            },
+            "userId": {
+                "S": "98dea65f-b69e-45ce-86ba-019889d3c21d"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T04:52:56.470729"
+            },
+            "email": {
+                "S": "test_1758084772@example.com"
+            },
+            "name": {
+                "S": "Updated User"
+            },
+            "phone": {
+                "S": "+1234567890"
+            }
+        },
+        {
+            "phoneNumber": {
+                "S": "01012341234"
+            },
+            "emailVerifiedAt": {
+                "S": "2025-10-19T06:55:29.907Z"
+            },
+            "licenseNumber": {
+                "S": "12344"
+            },
+            "status": {
+                "S": "pending"
+            },
+            "createdAt": {
+                "S": "2025-10-19T06:55:29.907Z"
+            },
+            "fullName": {
+                "S": "김용규"
+            },
+            "email": {
+                "S": "aiden02095@gmail.com"
+            },
+            "hospital": {
+                "S": "어느병원"
+            },
+            "isActive": {
+                "BOOL": false
+            },
+            "role": {
+                "S": "doctor"
+            },
+            "userId": {
+                "S": "84489d9c-7011-70db-0240-d4c9ed1d2e09"
+            },
+            "updatedAt": {
+                "S": "2025-10-19T06:55:29.907Z"
+            },
+            "specialty": {
+                "S": "테스트"
+            },
+            "dateOfBirth": {
+                "S": ""
+            },
+            "isEmailVerified": {
+                "BOOL": true
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$nlGL6MXPIVKFB932JeIQr.R5A7Hg5tpWSQ4CNrX0Wuph7.ToyM9Ta"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "ab5807bc-c589-426d-9a70-5a0198e00fd3"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T05:28:08.032817"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T05:28:08.032817"
+            },
+            "email": {
+                "S": "phonetest@example.com"
+            },
+            "phone": {
+                "S": "01012345678"
+            },
+            "name": {
+                "S": "Phone Test User"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$KgzRjTafqrkO/dpIbFNvmOKBBGcelMH8QtbtKM/Awhjhj.v7r3bbW"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "3a7f8c3c-0f35-4325-9924-8dabec35dda7"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T05:31:27.408927"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T05:31:27.408927"
+            },
+            "email": {
+                "S": "rladydrb2514@gmail.com"
+            },
+            "phone": {
+                "S": "01039120209"
+            },
+            "name": {
+                "S": "김용규"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$ySk5vwnn8E1fpGR30wYilejO8HQQvU0SLa7NWkTcLPwT1RecISZRa"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "5c6b4c43-7106-4a88-bc94-d1541919bb55"
+            },
+            "updatedAt": {
+                "S": "2025-09-18T05:11:35.335772"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-18T05:11:35.335772"
+            },
+            "email": {
+                "S": "test_user_1758172292728@example.com"
+            },
+            "phone": {
+                "S": ""
+            },
+            "name": {
+                "S": "Test User"
+            }
+        },
+        {
+            "phoneNumber": {
+                "S": "010-0000-0001"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "64e88dcc-f091-705f-d935-6888eaabadbf"
+            },
+            "updatedAt": {
+                "S": "2025-10-08T23:28:01Z"
+            },
+            "createdAt": {
+                "S": "2025-10-08T23:28:01Z"
+            },
+            "fullName": {
+                "S": "Test Patient"
+            },
+            "email": {
+                "S": "patient@test.com"
+            }
+        },
+        {
+            "password": {
+                "S": "$2b$12$BLIqpxp/J4MnkQ5L0MDHFeEuRckHnLXGYGKmOkUpE17SvQcy/pg4K"
+            },
+            "role": {
+                "S": "patient"
+            },
+            "userId": {
+                "S": "93b3e9a9-e5e3-4fed-982d-b219e589e776"
+            },
+            "updatedAt": {
+                "S": "2025-09-17T04:55:41.098256"
+            },
+            "status": {
+                "S": "active"
+            },
+            "createdAt": {
+                "S": "2025-09-17T04:55:41.098256"
+            },
+            "email": {
+                "S": "final_test_1758084940@example.com"
+            },
+            "phone": {
+                "S": ""
+            },
+            "name": {
+                "S": "Final Test"
+            }
+        }
+    ],
+    "Count": 19,
+    "ScannedCount": 19,
+    "ConsumedCapacity": null
+}

@@ -1,0 +1,62 @@
+name: Deploy Backend Services
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - 'infrastructure/**'
+      - '.github/workflows/backend-deploy.yml'
+  workflow_dispatch:  # 수동 실행 가능
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false  # 한 서비스 실패해도 다른 서비스 계속 배포
+      matrix:
+        service: [auth-service, admin-service, consultation-service, patient-service]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-northeast-2
+
+      - name: Install Serverless Framework
+        run: npm install -g serverless@^3.39.0
+
+      - name: Install service dependencies
+        working-directory: ./backend/${{ matrix.service }}
+        run: npm ci
+
+      - name: Deploy ${{ matrix.service }}
+        working-directory: ./backend/${{ matrix.service }}
+        run: serverless deploy --stage prod --verbose
+        env:
+          COGNITO_USER_POOL_ID: ${{ secrets.COGNITO_USER_POOL_ID }}
+          COGNITO_CLIENT_ID: ${{ secrets.COGNITO_CLIENT_ID }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+
+      - name: Notify deployment success
+        if: success()
+        run: |
+          echo "✅ ${{ matrix.service }} deployed successfully to production"
+
+      - name: Notify deployment failure
+        if: failure()
+        run: |
+          echo "❌ ${{ matrix.service }} deployment failed"
+          exit 1

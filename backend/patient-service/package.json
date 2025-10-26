@@ -1,0 +1,67 @@
+{
+  "name": "entangle-patient-service",
+  "version": "1.0.0",
+  "description": "Patient management service - doctor-initiated registration, video consultation tracking, AI conversation storage",
+  "main": "handler.js",
+  "scripts": {
+    "deploy": "serverless deploy",
+    "deploy:dev": "serverless deploy --stage dev",
+    "deploy:prod": "serverless deploy --stage prod",
+    "remove": "serverless remove",
+    "invoke:local": "serverless invoke local -f",
+    "logs": "serverless logs -f",
+    "offline": "serverless offline start",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "build": "tsc",
+    "lint": "eslint src --ext .ts"
+  },
+  "keywords": [
+    "aws-lambda",
+    "serverless",
+    "dynamodb",
+    "patient-management",
+    "medical-records",
+    "video-consultation",
+    "ai-chat"
+  ],
+  "author": "Entangle Platform Team",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.400.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.400.0",
+    "@aws-sdk/client-dynamodb": "^3.400.0",
+    "@aws-sdk/client-lambda": "^3.908.0",
+    "@aws-sdk/client-ssm": "^3.400.0",
+    "@aws-sdk/lib-dynamodb": "^3.400.0",
+    "aws-jwt-verify": "^5.1.1",
+    "bcrypt": "^5.1.1",
+    "joi": "^17.10.0",
+    "jsonwebtoken": "^9.0.2",
+    "node-fetch": "^2.7.0",
+    "openai": "^6.3.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.119",
+    "@types/bcrypt": "^5.0.0",
+    "@types/jest": "^29.5.14",
+    "@types/jsonwebtoken": "^9.0.3",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.4",
+    "@typescript-eslint/eslint-plugin": "^6.7.4",
+    "@typescript-eslint/parser": "^6.7.4",
+    "eslint": "^8.50.0",
+    "jest": "^29.7.0",
+    "serverless": "^3.35.0",
+    "serverless-esbuild": "^1.55.1",
+    "serverless-offline": "^13.0.0",
+    "serverless-plugin-typescript": "^2.1.5",
+    "ts-jest": "^29.4.4",
+    "typescript": "^5.2.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

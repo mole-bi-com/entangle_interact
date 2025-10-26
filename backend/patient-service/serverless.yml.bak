@@ -1,0 +1,222 @@
+service: entangle-patient-service
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ${opt:region, 'ap-northeast-2'}
+  stage: ${opt:stage, 'dev'}
+
+  environment:
+    PATIENTS_TABLE: ${self:custom.patientsTable}
+    USERS_TABLE: ${self:custom.usersTable}
+    STAGE: ${self:provider.stage}
+
+  iam:
+    role:
+      statements:
+        # DynamoDB permissions for patients table
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:Scan
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+            - dynamodb:BatchGetItem
+            - dynamodb:BatchWriteItem
+          Resource:
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.patientsTable}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.patientsTable}/index/*"
+
+        # DynamoDB permissions for users table (for user-patient mapping)
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:GetItem
+          Resource:
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.usersTable}"
+
+custom:
+  patientsTable: entangle-patients-${self:provider.stage}
+  usersTable: entangle-users-${self:provider.stage}
+
+functions:
+  # Create patient
+  createPatient:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients
+          method: post
+          cors: true
+
+  # Get doctor's patients
+  getDoctorPatients:
+    handler: handler.handler
+    events:
+      - http:
+          path: /doctors/{doctorId}/patients
+          method: get
+          cors: true
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: ${env:COGNITO_USER_POOL_ARN}
+
+  # Get patient by user ID
+  getPatientByUserId:
+    handler: handler.handler
+    events:
+      - http:
+          path: /users/{userId}/patient-record
+          method: get
+          cors: true
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: ${env:COGNITO_USER_POOL_ARN}
+
+  # Get single patient
+  getPatient:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}
+          method: get
+          cors: true
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: ${env:COGNITO_USER_POOL_ARN}
+
+  # Update patient
+  updatePatient:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}
+          method: put
+          cors: true
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: ${env:COGNITO_USER_POOL_ARN}
+
+  # Update AI summary
+  updateAISummary:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}/ai-summary
+          method: put
+          cors: true
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: ${env:COGNITO_USER_POOL_ARN}
+
+  # Delete patient
+  deletePatient:
+    handler: handler.handler
+    events:
+      - http:
+          path: /patients/{patientNumber}
+          method: delete
+          cors: true
+          authorizer:
+            name: cognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: ${env:COGNITO_USER_POOL_ARN}
+
+resources:
+  Resources:
+    # DynamoDB Table for Patients
+    PatientsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:custom.patientsTable}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: patient_number
+            AttributeType: S
+          - AttributeName: assigned_doctor_id
+            AttributeType: S
+          - AttributeName: surgery_date
+            AttributeType: S
+          - AttributeName: surgery_time
+            AttributeType: S
+          - AttributeName: status
+            AttributeType: S
+          - AttributeName: created_at
+            AttributeType: S
+        KeySchema:
+          - AttributeName: patient_number
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          # Index for doctor's patient list
+          - IndexName: AssignedDoctorIndex
+            KeySchema:
+              - AttributeName: assigned_doctor_id
+                KeyType: HASH
+              - AttributeName: surgery_date
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+
+          # Index for surgery scheduling
+          - IndexName: SurgeryDateIndex
+            KeySchema:
+              - AttributeName: surgery_date
+                KeyType: HASH
+              - AttributeName: surgery_time
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+
+          # Index for status-based queries
+          - IndexName: StatusIndex
+            KeySchema:
+              - AttributeName: status
+                KeyType: HASH
+              - AttributeName: created_at
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+
+        Tags:
+          - Key: Name
+            Value: ${self:custom.patientsTable}
+          - Key: Environment
+            Value: ${self:provider.stage}
+          - Key: Project
+            Value: Entangle Platform
+
+  Outputs:
+    PatientsTableName:
+      Description: DynamoDB Patients Table Name
+      Value:
+        Ref: PatientsTable
+
+    PatientsTableArn:
+      Description: DynamoDB Patients Table ARN
+      Value:
+        Fn::GetAtt:
+          - PatientsTable
+          - Arn
+
+    ApiGatewayRestApiId:
+      Description: API Gateway REST API ID
+      Value:
+        Ref: ApiGatewayRestApi
+      Export:
+        Name: ${self:provider.stage}-PatientServiceApiId
+
+    ApiGatewayRestApiRootResourceId:
+      Description: API Gateway Root Resource ID
+      Value:
+        Fn::GetAtt:
+          - ApiGatewayRestApi
+          - RootResourceId
+      Export:
+        Name: ${self:provider.stage}-PatientServiceApiRootResourceId
