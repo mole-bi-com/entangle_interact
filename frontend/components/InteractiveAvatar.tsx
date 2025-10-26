@@ -97,6 +97,18 @@ function InteractiveAvatar() {
   const [currentVideoPart, setCurrentVideoPart] = useState<number>(1); // Track current video part for multi-part steps
   const [isVideoSystemConfigured, setIsVideoSystemConfigured] = useState<boolean>(true); // Video system is always configured
 
+  const qaHistory = useConsultationStore(state => state.currentSession?.qaHistory ?? []);
+  const latestTranscriptFromHistory = qaHistory.length > 0 ? qaHistory[qaHistory.length - 1] : null;
+  const activeTranscript = currentAnswer && currentAnswer.trim().length > 0 && currentQuestion
+    ? { questionText: currentQuestion, answerText: currentAnswer as string }
+    : null;
+  const transcriptQuestion = activeTranscript?.questionText ?? latestTranscriptFromHistory?.questionText ?? null;
+  const transcriptAnswer = activeTranscript?.answerText ?? latestTranscriptFromHistory?.answerText ?? null;
+  const transcriptHistoryList = qaHistory
+    .slice(0, activeTranscript ? qaHistory.length : Math.max(qaHistory.length - 1, 0))
+    .slice(-4)
+    .reverse();
+
   // const config = DEFAULT_CONFIG; // Commented out for video-only implementation
 
   // Function to get video source based on step and part - EXTENDED for steps 3-5
@@ -560,6 +572,7 @@ function InteractiveAvatar() {
                 setIsResponseComplete(false);
                 setShowGuidedVideo(false);
               }}
+              transcriptHistory={qaHistory}
               // Video props
               guidedVideoSrc={showGuidedVideo ? getVideoSrc(currentGuidedStep, currentVideoPart) : undefined}
               showGuidedVideo={showGuidedVideo}
@@ -571,62 +584,109 @@ function InteractiveAvatar() {
         ) : (
         <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex-1 flex flex-col min-h-0">
           {/* Header */}
-          <div className="bg-gradient-to-r from-blue-500 to-cyan-500 p-1.5 sm:p-2">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/20 backdrop-blur rounded-lg flex items-center justify-center">
-                <svg className="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
+          <div className="bg-gradient-to-r from-blue-500 via-cyan-500 to-sky-500 p-2 sm:p-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/20 backdrop-blur rounded-lg flex items-center justify-center">
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </div>
+                <div>
+                  <h1 className="text-sm sm:text-base font-bold text-white">Entangle</h1>
+                  <p className="text-white/80 text-[10px] sm:text-xs">백내장센터 {AVATAR_CONFIG.doctor.name} {AVATAR_CONFIG.doctor.title}</p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-sm sm:text-base font-bold text-white">Entangle</h1>
-                <p className="text-white/80 text-[10px] sm:text-xs">백내장센터 {AVATAR_CONFIG.doctor.name} {AVATAR_CONFIG.doctor.title}</p>
+              <div className="hidden sm:flex items-center gap-2 text-white/80 text-xs">
+                <span className="inline-flex h-2 w-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                실시간 자막 준비됨
               </div>
             </div>
           </div>
 
-          {/* Video Area */}
-          <div className="relative flex-1 bg-gradient-to-br from-slate-50 to-slate-100 min-h-0">
-            {sessionState !== VideoSessionState.INACTIVE || showGuidedVideo ? (
-              <AvatarVideo
-                ref={mediaStream}
-                guidedVideoSrc={showGuidedVideo ? getVideoSrc(currentGuidedStep, currentVideoPart) : undefined}
-                showGuidedVideo={showGuidedVideo}
-                onVideoEnd={handleVideoEnd}
-                videoId={showGuidedVideo ? getVideoId(currentGuidedStep, currentVideoPart) : undefined}
-                onVideoCompleted={handleVideoCompleted}
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <div className="text-center">
-                  <div className="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-full flex items-center justify-center">
-                    <svg className="w-20 h-20 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-800 mb-2">
-                    {AVATAR_CONFIG.doctor.name} {AVATAR_CONFIG.doctor.title}
-                  </h2>
-                  <p className="text-base sm:text-lg lg:text-xl text-slate-500">안과 전문의 비디오 상담사</p>
-                  <div className="mt-4 sm:mt-6">
-                    <div className="flex flex-col gap-3">
-                      <button
-                        onClick={() => startVideoSession()}
-                        className="mx-auto flex items-center justify-center gap-2 sm:gap-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-base sm:text-lg lg:text-xl font-semibold py-3 px-8 sm:py-4 sm:px-12 lg:py-5 lg:px-16 rounded-xl sm:rounded-2xl hover:shadow-lg transition-all duration-200 transform hover:scale-[1.02]"
-                      >
-                        <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                        </svg>
-                        비디오 상담 시작하기
-                      </button>
+          <div className="flex-1 flex flex-col xl:flex-row min-h-0 bg-white">
+            {/* Video Area */}
+            <div className="relative flex-1 bg-gradient-to-br from-slate-50 to-slate-100 min-h-[240px]">
+              {sessionState !== VideoSessionState.INACTIVE || showGuidedVideo ? (
+                <AvatarVideo
+                  ref={mediaStream}
+                  guidedVideoSrc={showGuidedVideo ? getVideoSrc(currentGuidedStep, currentVideoPart) : undefined}
+                  showGuidedVideo={showGuidedVideo}
+                  onVideoEnd={handleVideoEnd}
+                  videoId={showGuidedVideo ? getVideoId(currentGuidedStep, currentVideoPart) : undefined}
+                  onVideoCompleted={handleVideoCompleted}
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center p-6">
+                  <div className="text-center max-w-sm">
+                    <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-full flex items-center justify-center">
+                      <svg className="w-16 h-16 sm:w-20 sm:h-20 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
                     </div>
+                    <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">
+                      {AVATAR_CONFIG.doctor.name} {AVATAR_CONFIG.doctor.title}
+                    </h2>
+                    <p className="text-base sm:text-lg text-slate-500">안과 전문의 비디오 상담사</p>
+                    <button
+                      onClick={() => startVideoSession()}
+                      className="mt-5 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-base sm:text-lg font-semibold py-3 px-9 sm:py-3.5 sm:px-12 rounded-xl hover:shadow-lg transition-all duration-200 transform hover:scale-[1.02]"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                      </svg>
+                      비디오 상담 시작하기
+                    </button>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
 
+            {/* Transcript Area */}
+            <div className="w-full xl:w-[36%] flex flex-col border-t xl:border-t-0 xl:border-l border-slate-200 bg-slate-50/70 backdrop-blur-sm">
+              <div className="p-4 sm:p-5 border-b border-slate-200 bg-white/70">
+                <div className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">실시간 자막</div>
+                <p className="mt-1 text-xs sm:text-sm text-slate-600">
+                  상담 영상의 음성이 텍스트로 자동 전사되어 표시됩니다.
+                </p>
+              </div>
+              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+                <section>
+                  <div className="rounded-2xl bg-white shadow-inner shadow-slate-200/50 border border-slate-100 p-4">
+                    {transcriptAnswer ? (
+                      <div className="space-y-2">
+                        {transcriptQuestion && (
+                          <p className="text-[11px] sm:text-xs font-medium text-slate-500">{transcriptQuestion}</p>
+                        )}
+                        <p className="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-wrap">
+                          {transcriptAnswer}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-400">
+                        상담 영상을 재생하면 음성 자막이 이 영역에 표시됩니다.
+                      </p>
+                    )}
+                  </div>
+                </section>
+
+                {transcriptHistoryList.length > 0 && (
+                  <section>
+                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">이전 상담 기록</div>
+                    <ul className="mt-3 space-y-3">
+                      {transcriptHistoryList.map(qa => (
+                        <li key={qa.id} className="rounded-2xl border border-slate-100 bg-white/80 p-3 sm:p-4">
+                          <p className="text-[11px] sm:text-xs text-slate-500 font-medium">{qa.questionText}</p>
+                          <p className="mt-2 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{qa.answerText}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
         )}
       </div>
