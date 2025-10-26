@@ -69,6 +69,7 @@ export interface GuidedConsultationProps {
   isAvatarSpeaking: boolean;
   isResponseComplete?: boolean;
   onNextQuestion?: () => void;
+  renderMode?: 'integrated' | 'split'; // 'integrated' = full layout, 'split' = left/right panels separated
 }
 
 /**

@@ -24,6 +24,8 @@ import { MessageHistory } from "./AvatarSession/MessageHistory";
 import { AVATAR_CONFIG } from "@/app/config/avatar.config";
 import { GuidedConsultation } from "./GuidedConsultation";
 import { GuidedConsultationTabView } from "./GuidedConsultation";
+import { GuidedConsultationLeftPanel, GuidedConsultationRightPanel } from "./GuidedConsultation/SplitPanels";
+import { useGuidedConsultation } from "./GuidedConsultation/useGuidedConsultation";
 import { AvatarResponsePanelSimple } from "./AvatarSession/AvatarResponsePanelSimple";
 import { stepData } from "./GuidedConsultation/stepData";
 import useAuthStore from "@/stores/authStore";
@@ -96,6 +98,9 @@ function InteractiveAvatar() {
   const [showGuidedVideo, setShowGuidedVideo] = useState(false); // Show guided consultation video
   const [currentVideoPart, setCurrentVideoPart] = useState<number>(1); // Track current video part for multi-part steps
   const [isVideoSystemConfigured, setIsVideoSystemConfigured] = useState<boolean>(true); // Video system is always configured
+
+  // Guided consultation state management
+  const guidedConsultation = useGuidedConsultation();
 
   const qaHistory = useConsultationStore(state => state.currentSession?.qaHistory ?? []);
   const latestTranscriptFromHistory = qaHistory.length > 0 ? qaHistory[qaHistory.length - 1] : null;
@@ -542,19 +547,6 @@ function InteractiveAvatar() {
   }, [mediaStream, stream]);
   */
 
-  // If "guided" tab is selected with ACTIVE session, show full-screen video system
-  if (sessionState === VideoSessionState.ACTIVE && selectedTab === "guided") {
-    return (
-      <div className="w-full h-full">
-        <GuidedConsultationTabView
-          onQuestionClick={handleGuidedQuestionClick}
-          isAvatarSpeaking={isAvatarTalking}
-          isResponseComplete={isResponseComplete}
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="w-full h-full flex flex-col md:flex-row gap-2 sm:gap-3">
       {/* Left Panel - Avatar Section (70% width) */}
@@ -605,16 +597,20 @@ function InteractiveAvatar() {
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col xl:flex-row min-h-0 bg-white">
-            {/* Video Area */}
+          <div className="flex-1 flex flex-row min-h-0 bg-white">
+            {/* Video Area - Left Side */}
             <div className="relative flex-1 bg-gradient-to-br from-slate-50 to-slate-100 min-h-[240px]">
-              {sessionState !== VideoSessionState.INACTIVE || showGuidedVideo ? (
+              {sessionState !== VideoSessionState.INACTIVE || showGuidedVideo || (sessionState === VideoSessionState.ACTIVE && selectedTab === "guided") ? (
                 <AvatarVideo
                   ref={mediaStream}
-                  guidedVideoSrc={showGuidedVideo ? getVideoSrc(currentGuidedStep, currentVideoPart) : undefined}
-                  showGuidedVideo={showGuidedVideo}
+                  guidedVideoSrc={(showGuidedVideo || (sessionState === VideoSessionState.ACTIVE && selectedTab === "guided" && guidedConsultation.currentVideo))
+                    ? (guidedConsultation.currentVideo?.videoUrl || getVideoSrc(currentGuidedStep, currentVideoPart))
+                    : undefined}
+                  showGuidedVideo={showGuidedVideo || (sessionState === VideoSessionState.ACTIVE && selectedTab === "guided")}
                   onVideoEnd={handleVideoEnd}
-                  videoId={showGuidedVideo ? getVideoId(currentGuidedStep, currentVideoPart) : undefined}
+                  videoId={(showGuidedVideo || (sessionState === VideoSessionState.ACTIVE && selectedTab === "guided"))
+                    ? (guidedConsultation.currentVideo?.id || getVideoId(currentGuidedStep, currentVideoPart))
+                    : undefined}
                   onVideoCompleted={handleVideoCompleted}
                 />
               ) : (
@@ -643,8 +639,8 @@ function InteractiveAvatar() {
               )}
             </div>
 
-            {/* Transcript Area */}
-            <div className="w-full xl:w-[36%] flex flex-col border-t xl:border-t-0 xl:border-l border-slate-200 bg-slate-50/70 backdrop-blur-sm">
+            {/* Transcript Area - Right Side */}
+            <div className="w-[36%] flex flex-col border-l border-slate-200 bg-slate-50/70 backdrop-blur-sm">
               <div className="p-4 sm:p-5 border-b border-slate-200 bg-white/70">
                 <div className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">실시간 자막</div>
                 <p className="mt-1 text-xs sm:text-sm text-slate-600">
@@ -654,17 +650,26 @@ function InteractiveAvatar() {
               <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
                 <section>
                   <div className="rounded-2xl bg-white shadow-inner shadow-slate-200/50 border border-slate-100 p-4">
-                    {transcriptAnswer ? (
-                      <div className="space-y-2">
+                    {selectedTab === "guided" && guidedConsultation.currentVideoScript ? (
+                      <div className="space-y-3">
+                        <p className="text-base sm:text-lg font-semibold text-slate-600">
+                          📝 영상 내용
+                        </p>
+                        <p className="text-2xl sm:text-3xl text-slate-800 leading-relaxed whitespace-pre-wrap font-medium">
+                          {guidedConsultation.currentVideoScript}
+                        </p>
+                      </div>
+                    ) : selectedTab === "chat" && transcriptAnswer ? (
+                      <div className="space-y-3">
                         {transcriptQuestion && (
-                          <p className="text-[11px] sm:text-xs font-medium text-slate-500">{transcriptQuestion}</p>
+                          <p className="text-base sm:text-lg font-semibold text-slate-600">{transcriptQuestion}</p>
                         )}
-                        <p className="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-wrap">
+                        <p className="text-2xl sm:text-3xl text-slate-800 leading-relaxed whitespace-pre-wrap font-medium">
                           {transcriptAnswer}
                         </p>
                       </div>
                     ) : (
-                      <p className="text-sm text-slate-400">
+                      <p className="text-xl sm:text-2xl text-slate-400">
                         상담 영상을 재생하면 음성 자막이 이 영역에 표시됩니다.
                       </p>
                     )}
@@ -740,11 +745,20 @@ function InteractiveAvatar() {
             </div>
 
             {selectedTab === "guided" ? (
-              <GuidedConsultationTabView
-                onQuestionClick={handleGuidedQuestionClick}
-                isAvatarSpeaking={isAvatarTalking}
-                isResponseComplete={isResponseComplete}
-              />
+              <div className="flex-1 overflow-hidden p-3 sm:p-4">
+                <GuidedConsultationRightPanel
+                  steps={guidedConsultation.steps}
+                  currentStepId={guidedConsultation.currentStepId}
+                  currentVideoId={guidedConsultation.currentVideoId}
+                  completedVideos={guidedConsultation.completedVideos}
+                  canProgressToNextStep={guidedConsultation.canProgressToNextStep}
+                  onStepClick={guidedConsultation.handleStepClick}
+                  onPrevStep={guidedConsultation.handlePrevStep}
+                  onNextStep={guidedConsultation.handleNextStep}
+                  onVideoSelect={guidedConsultation.handleVideoSelect}
+                  getNextButtonTooltip={guidedConsultation.getNextButtonTooltip}
+                />
+              </div>
             ) : (
               <div className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6">
                 <MessageHistory />
